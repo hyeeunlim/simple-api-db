@@ -1,12 +1,13 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-
+from datetime import date
+from typing import Optional
 
 class TaskCreate(BaseModel):
     title: str
     description: str
     completed: bool = False
-
+    due_date: date | None = None
 
 class Task(TaskCreate):
     id: int
@@ -30,9 +31,10 @@ def check_health():
 
 
 @app.get("/tasks", response_model=list[Task], status_code=200)
-def get_tasks():
-    return list(tasks.values())
-
+def get_tasks(completed: Optional[bool] = None):
+    if completed is None:
+        return list(tasks.values())
+    return [task for task in list(tasks.values()) if task["completed"]==completed]
 
 @app.get("/tasks/{id}", response_model=Task, status_code=200)
 def get_task(id: int):
